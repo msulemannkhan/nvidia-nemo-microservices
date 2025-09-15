@@ -11,6 +11,10 @@ This project provides a robust solution for deploying NVIDIA NIM containers with
 *   **Enterprise-Grade**: Designed for production readiness with secure infrastructure practices.
 *   **Cost-Optimized**: Ensures efficient GPU resource utilization on AWS EKS.
 
+## Video Tutorial
+
+📺 **[Watch the complete deployment walkthrough](https://www.youtube.com/watch?v=1PiWaU7Ok5U&ab_channel=MuhammadSulemanKhan)**
+
 ## Project Structure
 
 ```
