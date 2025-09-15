@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nvidia-nim-llama-1b
+  namespace: nemo-demo-ns
+  labels:
+    app: nvidia-nim-llama-1b
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nvidia-nim-llama-1b
+  template:
+    metadata:
+      labels:
+        app: nvidia-nim-llama-1b
+    spec:
+      nodeSelector:
+        node.kubernetes.io/instance-type: g5.2xlarge
+      imagePullSecrets:
+      - name: ngc-secret-test
+      containers:
+      - name: nim-llama-1b
+        image: nvcr.io/nim/meta/llama-3.2-1b-instruct:1.12.0
+        env:
+        - name: NGC_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: ngc-api-key
+              key: NGC_API_KEY
+        - name: NIM_SERVED_MODEL_NAME
+          value: "llama-3.2-1b-instruct"
+        ports:
+        - containerPort: 8000
+          name: http
+        resources:
+          requests:
+            memory: 4Gi
+            cpu: 1000m
+            nvidia.com/gpu: 1
+          limits:
+            memory: 20Gi
+            cpu: 2000m
+            nvidia.com/gpu: 1
+        readinessProbe:
+          httpGet:
+            path: /v1/health/ready
+            port: 8000
+          initialDelaySeconds: 180
+          periodSeconds: 30
+          timeoutSeconds: 15
+        livenessProbe:
+          httpGet:
+            path: /v1/health/live
+            port: 8000
+          initialDelaySeconds: 300
+          periodSeconds: 60
+          timeoutSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nvidia-nim-llama-1b
+  namespace: nemo-demo-ns
+spec:
+  selector:
+    app: nvidia-nim-llama-1b
+  ports:
+  - port: 8000
+    targetPort: 8000
+    name: http
+  type: ClusterIP
